@@ -179,7 +179,7 @@
   <header class="hero">
     <p class="eyebrow">Interactive dataset · 180 students · made for class</p>
     <h1>What actually shapes a <em>grade</em>?</h1>
-    <p class="lede">Six ways to look at a made-up class. Move things, flip switches, and watch the story change — no numbers or coding needed. Most tabs share one set of 180 imaginary students; a couple use a smaller class so the point shows clearly.</p>
+    <p class="lede">Five ways to look at a made-up class. Move things, flip switches, and watch the story change — no numbers or coding needed. Most tabs share one set of 180 imaginary students; the outlier demo uses a smaller class so the point shows clearly.</p>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Views">
@@ -188,7 +188,6 @@
     <button class="tab" role="tab" aria-selected="false" data-tab="simpson"><span class="n">03</span>Simpson's paradox</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="cause"><span class="n">04</span>Correlation ≠ cause</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="outlier"><span class="n">05</span>One odd student</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="sample"><span class="n">06</span>How many is enough?</button>
   </nav>
 
   <!-- ============ TAB 1: EXPLORE ============ -->
@@ -218,7 +217,7 @@
           <span><i class="swatch" style="background:var(--secB)"></i>Section B</span>
           <span><i class="swatch" style="background:var(--secC)"></i>Section C</span>
         </div>
-        <div class="corr" id="ex-corr"></div>
+        <div class="readout" id="ex-readout"></div>
       </div>
     </div>
   </section>
@@ -326,31 +325,7 @@
     </div>
   </section>
 
-  <!-- ============ TAB 6: SAMPLE SIZE ============ -->
-  <section class="panel" id="p-sample" role="tabpanel">
-    <div class="grid">
-      <div class="card controls">
-        <h2>How many is enough?</h2>
-        <p style="font-size:13px;color:var(--muted);margin:0 0 14px">Instead of asking all 180 students, peek at only a few and guess the class's average grade. See how much your guess wobbles.</p>
-        <div class="field">
-          <label class="lab" for="sa-n">Students in your peek: <span id="sa-nval" style="font-family:var(--mono);color:var(--accent)">10</span></label>
-          <input type="range" id="sa-n" min="3" max="180" value="10" step="1" style="width:100%">
-        </div>
-        <div class="field">
-          <button class="btn" id="sa-draw">Take a new peek</button>
-        </div>
-        <div class="field">
-          <button class="btn ghost" id="sa-clear">Clear the marks</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="plotwrap"><svg id="sa-svg" class="plot" viewBox="0 0 760 470" role="img"></svg></div>
-        <div class="note" id="sa-note"></div>
-        <div class="readout" id="sa-readout"></div>
-      </div>
-    </div>
-  </section>
-
+  <p class="about">
     <b>About this data.</b> These 180 students are invented for teaching — no real people, and the numbers were generated on purpose so each idea shows up cleanly. In this made-up world studying, sleeping and putting the phone down genuinely help grades; coffee does nothing on its own. That lets you check your eyes against a known answer, which is the whole point of the exercise.
   </p>
 </div>
@@ -458,7 +433,7 @@ function directionWord(r){return r>0.06?'rise together':r<-0.06?'move in opposit
 const exSvg=document.getElementById('ex-svg');
 const exX=document.getElementById('ex-x'), exY=document.getElementById('ex-y');
 const exColor=document.getElementById('ex-color'), exTrend=document.getElementById('ex-trend');
-const exCorr=document.getElementById('ex-corr'), exLegend=document.getElementById('ex-legend');
+const exReadout=document.getElementById('ex-readout'), exLegend=document.getElementById('ex-legend');
 VKEYS.forEach(k=>{exX.add(new Option(VARS[k].label,k));exY.add(new Option(VARS[k].label,k));});
 exX.value='study'; exY.value='grade';
 
@@ -481,21 +456,9 @@ function renderExplore(){
       x2:sx(x2,X.dom),y2:sy(clamp(m*x2+b,Y.dom[0],Y.dom[1]),Y.dom),
       stroke:'#182339','stroke-width':2.4,'stroke-linecap':'round',opacity:.85},g);
   }
-  const pos=(r+1)/2*100;                       // marker position 0..100%
-  const fillLeft=r>=0?50:pos, fillWidth=Math.abs(r)*50;
-  const posCol='#0f9e97', negCol='#cf3f78', col=Math.abs(r)<0.06?'#9aa3b5':(r>=0?posCol:negCol);
-  exCorr.innerHTML=
-    `<div class="corr-head">`+
-      `<span class="corr-label">Correlation</span>`+
-      `<span class="corr-num" style="color:${col}">${r>=0?'+':'−'}${Math.abs(r).toFixed(2)}</span>`+
-    `</div>`+
-    `<div class="corr-track">`+
-      `<div class="corr-zero"></div>`+
-      `<div class="corr-fill" style="left:${fillLeft}%;width:${fillWidth}%;background:${col}"></div>`+
-      `<div class="corr-marker" style="left:${pos}%;border-color:${col}"></div>`+
-    `</div>`+
-    `<div class="corr-scale"><span>−1 · opposite</span><span>0 · no link</span><span>+1 · together</span></div>`+
-    `<div class="corr-desc">As <b>${X.short}</b> goes up, <b>${Y.short}</b> tends to ${r>0.06?'go <b>up</b> too':r<-0.06?'go <b>down</b>':'stay about the same'} — ${strengthWord(r)}. <span style="color:var(--faint)">A value near +1 or −1 means the dots hug a line; near 0 means a cloud.</span></div>`;
+  exReadout.innerHTML=
+    `<span><span class="k">Trend score</span> <span class="v">${r>=0?'+':''}${r.toFixed(2)}</span></span>`+
+    `<span class="k">${X.short} &amp; ${Y.short} ${directionWord(r)} — ${strengthWord(r)}.</span>`;
 }
 [exX,exY,exColor,exTrend].forEach(el=>el.addEventListener('change',renderExplore));
 
@@ -672,52 +635,8 @@ function renderOutlier(){
 ouGrade.addEventListener('input',renderOutlier);
 ouInc.addEventListener('change',renderOutlier);
 
-/* ================= TAB 6: HOW MANY IS ENOUGH ================= */
-const saSvg=document.getElementById('sa-svg'), saN=document.getElementById('sa-n'), saNval=document.getElementById('sa-nval');
-const saDraw=document.getElementById('sa-draw'), saClear=document.getElementById('sa-clear'), saNote=document.getElementById('sa-note'), saReadout=document.getElementById('sa-readout');
-const TRUEAVG=mean(DATA.map(d=>d.grade));
-const SADOM=[Math.floor(TRUEAVG-16),Math.ceil(TRUEAVG+16)];
-let saHistory=[]; // recent sample means
-function sampleMean(n){const pool=DATA.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}return mean(pool.slice(0,n).map(d=>d.grade));}
-
-function renderSample(){
-  const n=+saN.value; saNval.textContent=n;
-  saSvg.innerHTML='';
-  const g=mk('g',{},saSvg);
-  // x-axis ticks + baseline only
-  const base=M.t+PH-40;
-  niceTicks(SADOM).forEach(t=>{const x=sx(t,SADOM);const tk=mk('g',{class:'tick'},g);mk('text',{x:x,y:base+20,'text-anchor':'middle'},tk).textContent=fmtTick(t);});
-  mk('line',{stroke:'#c9cfda','stroke-width':1,x1:M.l,x2:W-M.r,y1:base,y2:base},g);
-  mk('text',{class:'axis-title',x:M.l+PW/2,y:base+46,'text-anchor':'middle'},g).textContent='Guessed class average grade';
-  const yMid=base-70;
-  // true average line
-  const tx=sx(TRUEAVG,SADOM);
-  mk('line',{x1:tx,x2:tx,y1:M.t+18,y2:base,stroke:'#0f9e97','stroke-width':2.5,'stroke-dasharray':'5 4'},g);
-  mk('text',{x:tx,y:M.t+12,'text-anchor':'middle',fill:'#0f8079','font-family':'var(--sans)','font-size':12,'font-weight':600},g).textContent=`true average ${TRUEAVG.toFixed(1)}`;
-  // history dots
-  saHistory.forEach((mu,i)=>{
-    const age=saHistory.length-1-i, op=Math.max(0.14,1-age*0.13), latest=i===saHistory.length-1;
-    mk('line',{x1:sx(mu,SADOM),x2:sx(mu,SADOM),y1:yMid+(i%2?14:-14),y2:base,stroke:'#c9cfda','stroke-width':1,opacity:op*0.5},g);
-    mk('circle',{class:'dot',cx:sx(mu,SADOM),cy:yMid+(i%2?14:-14),r:latest?10:6.5,
-      fill:latest?'#4b46c9':'#8b93a7',opacity:op,stroke:'#fff','stroke-width':1.2},g);
-  });
-  saNote.innerHTML=saHistory.length===0
-    ? `The green line is the real average of all 180 students. Press <b>"Take a new peek"</b> a bunch of times — each dot is the average you'd have guessed from just ${n} random students.`
-    : (n<=15
-      ? `See how far the dots scatter from the green line? With only <b>${n}</b> students, your guess is largely <b>luck of the draw</b>. Slide up to a bigger peek and keep drawing.`
-      : `With <b>${n}</b> students the dots huddle much closer to the truth. <b>Bigger samples give steadier answers</b> — that's why tiny studies can mislead.`);
-  const last=saHistory[saHistory.length-1];
-  saReadout.innerHTML=
-    (last!==undefined?`<span><span class="k">this peek's guess</span> <span class="v">${last.toFixed(1)}</span></span>`:``)+
-    `<span><span class="k">true average</span> <span class="v" style="color:#0f8079">${TRUEAVG.toFixed(1)}</span></span>`+
-    `<span><span class="k">peeks taken</span> <span class="v">${saHistory.length}</span></span>`;
-}
-saDraw.addEventListener('click',()=>{saHistory.push(sampleMean(+saN.value));if(saHistory.length>9)saHistory.shift();renderSample();});
-saClear.addEventListener('click',()=>{saHistory=[];renderSample();});
-saN.addEventListener('input',()=>{saNval.textContent=saN.value;});
-
 /* ================= TAB SWITCHING ================= */
-const tabs=document.querySelectorAll('.tab'), panels={explore:'p-explore',dist:'p-dist',simpson:'p-simpson',cause:'p-cause',outlier:'p-outlier',sample:'p-sample'};
+const tabs=document.querySelectorAll('.tab'), panels={explore:'p-explore',dist:'p-dist',simpson:'p-simpson',cause:'p-cause',outlier:'p-outlier'};
 const rendered={explore:true};
 renderExplore();
 tabs.forEach(t=>t.addEventListener('click',()=>{
@@ -726,7 +645,7 @@ tabs.forEach(t=>t.addEventListener('click',()=>{
   Object.entries(panels).forEach(([k,id])=>document.getElementById(id).classList.toggle('active',k===key));
   if(!rendered[key]){rendered[key]=true;
     if(key==='dist')renderDist(); else if(key==='simpson')renderSimpson(); else if(key==='cause')renderCause();
-    else if(key==='outlier')renderOutlier(); else if(key==='sample')renderSample();}
+    else if(key==='outlier')renderOutlier();}
 }));
 </script>
 </body>
