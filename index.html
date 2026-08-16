@@ -150,6 +150,19 @@
   .legend span{display:inline-flex;align-items:center;gap:6px}
   .swatch{width:11px;height:11px;border-radius:3px;display:inline-block}
 
+  /* ---------- correlation gauge ---------- */
+  .corr{padding:6px 16px 18px}
+  .corr-head{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}
+  .corr-label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700}
+  .corr-num{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--ink);line-height:1}
+  .corr-track{position:relative;height:12px;border-radius:7px;background:var(--grid);max-width:460px;margin:2px 0}
+  .corr-zero{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#c2c8d4;transform:translateX(-.5px)}
+  .corr-fill{position:absolute;top:0;bottom:0;border-radius:7px;transition:left .4s ease,width .4s ease,background .3s}
+  .corr-marker{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--ink);
+    transform:translate(-50%,-50%);transition:left .4s ease,border-color .3s;box-shadow:0 1px 3px rgba(24,35,57,.25)}
+  .corr-scale{display:flex;justify-content:space-between;max-width:460px;font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:4px}
+  .corr-desc{font-size:13.5px;color:var(--muted);margin-top:10px;max-width:60ch}
+  .corr-desc b{color:var(--ink)}
   .about{
     margin-top:26px;font-size:12.5px;color:var(--faint);border-top:1px solid var(--line);
     padding-top:16px;max-width:75ch;
@@ -200,7 +213,7 @@
           <span><i class="swatch" style="background:var(--secB)"></i>Section B</span>
           <span><i class="swatch" style="background:var(--secC)"></i>Section C</span>
         </div>
-        <div class="readout" id="ex-readout"></div>
+        <div class="corr" id="ex-corr"></div>
       </div>
     </div>
   </section>
@@ -394,7 +407,7 @@ function directionWord(r){return r>0.06?'rise together':r<-0.06?'move in opposit
 const exSvg=document.getElementById('ex-svg');
 const exX=document.getElementById('ex-x'), exY=document.getElementById('ex-y');
 const exColor=document.getElementById('ex-color'), exTrend=document.getElementById('ex-trend');
-const exReadout=document.getElementById('ex-readout'), exLegend=document.getElementById('ex-legend');
+const exCorr=document.getElementById('ex-corr'), exLegend=document.getElementById('ex-legend');
 VKEYS.forEach(k=>{exX.add(new Option(VARS[k].label,k));exY.add(new Option(VARS[k].label,k));});
 exX.value='study'; exY.value='grade';
 
@@ -417,9 +430,21 @@ function renderExplore(){
       x2:sx(x2,X.dom),y2:sy(clamp(m*x2+b,Y.dom[0],Y.dom[1]),Y.dom),
       stroke:'#182339','stroke-width':2.4,'stroke-linecap':'round',opacity:.85},g);
   }
-  exReadout.innerHTML=
-    `<span><span class="k">Trend score</span> <span class="v">${r>=0?'+':''}${r.toFixed(2)}</span></span>`+
-    `<span class="k">${X.short} &amp; ${Y.short} ${directionWord(r)} — ${strengthWord(r)}.</span>`;
+  const pos=(r+1)/2*100;                       // marker position 0..100%
+  const fillLeft=r>=0?50:pos, fillWidth=Math.abs(r)*50;
+  const posCol='#0f9e97', negCol='#cf3f78', col=Math.abs(r)<0.06?'#9aa3b5':(r>=0?posCol:negCol);
+  exCorr.innerHTML=
+    `<div class="corr-head">`+
+      `<span class="corr-label">Correlation</span>`+
+      `<span class="corr-num" style="color:${col}">${r>=0?'+':'−'}${Math.abs(r).toFixed(2)}</span>`+
+    `</div>`+
+    `<div class="corr-track">`+
+      `<div class="corr-zero"></div>`+
+      `<div class="corr-fill" style="left:${fillLeft}%;width:${fillWidth}%;background:${col}"></div>`+
+      `<div class="corr-marker" style="left:${pos}%;border-color:${col}"></div>`+
+    `</div>`+
+    `<div class="corr-scale"><span>−1 · opposite</span><span>0 · no link</span><span>+1 · together</span></div>`+
+    `<div class="corr-desc">As <b>${X.short}</b> goes up, <b>${Y.short}</b> tends to ${r>0.06?'go <b>up</b> too':r<-0.06?'go <b>down</b>':'stay about the same'} — ${strengthWord(r)}. <span style="color:var(--faint)">A value near +1 or −1 means the dots hug a line; near 0 means a cloud.</span></div>`;
 }
 [exX,exY,exColor,exTrend].forEach(el=>el.addEventListener('change',renderExplore));
 
